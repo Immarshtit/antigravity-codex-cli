@@ -1,0 +1,14 @@
+{
+  "id": "example-quickstart",
+  "task": "The [source] below is the README of a worker-loop tool. Using only that source, write a quick-start checklist in English. Output a numbered list (1. 2. ...) only: no title, preamble, closing remarks, or code blocks. Use 5 to 8 steps, each one line of at most 90 characters. Include all of these words verbatim: -Spec, -DryRun, checks, critic, exit code. Do not invent file names, commands, or parameters that are not in the source.",
+  "sources": ["tools\\worker-loop\\README.md"],
+  "max_rounds": 3,
+  "checks": [
+    { "id": "C1", "type": "count", "pattern": "^\\s*\\d+\\.\\s", "min": 5, "max": 8, "desc": "5 to 8 steps" },
+    { "id": "C2", "type": "max_line_len", "pattern": "^\\s*\\d+\\.\\s", "max": 90, "desc": "each step <= 90 chars" },
+    { "id": "C3", "type": "include", "words": ["-Spec", "-DryRun", "checks", "critic", "exit code"], "desc": "required words" },
+    { "id": "C4", "type": "only_lines", "pattern": "^\\s*\\d+\\.\\s", "desc": "no lines outside the numbered list" },
+    { "id": "C5", "type": "critic", "text": "Pass if the result does not invent any file, command, or parameter name that is absent from the source." },
+    { "id": "C6", "type": "critic", "text": "Pass if no sentence contradicts the source (including wrong exit code meanings)." }
+  ]
+}

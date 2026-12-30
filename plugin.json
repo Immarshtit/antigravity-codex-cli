@@ -1,0 +1,13 @@
+{
+  "name": "antigravity-codex-bridge",
+  "displayName": "Codex Bridge (Unofficial)",
+  "version": "1.0.0",
+  "description": "Unofficial community plugin to delegate code reviews, second opinions, and scoped coding tasks to your local OpenAI Codex CLI without custom proxies.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "현재 변경사항을 Codex CLI로 읽기 전용 코드 리뷰해줘",
+    "Codex에게 이 버그의 원인과 최소 수정 방안을 분석해달라고 위임해줘",
+    "방금 실행한 Codex 세션을 이어서 추가 검토를 요청해줘"
+  ],
+  "homepage": "https://github.com/Immarshtit/antigravity-codex-cli"
+}
