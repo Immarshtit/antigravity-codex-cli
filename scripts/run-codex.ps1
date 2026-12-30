@@ -36,8 +36,7 @@ param(
   [switch]$Ephemeral,
   [switch]$Worktree,
   [switch]$SkipGitRepoCheck,
-  [switch]$Json,
-  [switch]$ApproveForMe
+  [switch]$Json
 )
 
 Set-StrictMode -Version Latest
@@ -141,6 +140,8 @@ $argsList = [System.Collections.Generic.List[string]]::new()
 
 if ($Mode -eq 'review') {
   $argsList.Add('review')
+  $argsList.Add('-c')
+  $argsList.Add('sandbox_mode="read-only"')
 
   if ($Model) {
     $argsList.Add('-c')
@@ -184,7 +185,6 @@ if ($Mode -eq 'exec') {
 
   if ($Model)           { $argsList.Add('-m'); $argsList.Add($Model) }
   if ($ReasoningEffort) { $argsList.Add('-c'); $argsList.Add("model_reasoning_effort=`"$ReasoningEffort`"") }
-  if ($ApproveForMe)    { $argsList.Add('--approve-for-me') }
   if ($Ephemeral)       { $argsList.Add('--ephemeral') }
   if ($Worktree)        { $argsList.Add('--worktree') }
   if ($SkipGitRepoCheck){ $argsList.Add('--skip-git-repo-check') }

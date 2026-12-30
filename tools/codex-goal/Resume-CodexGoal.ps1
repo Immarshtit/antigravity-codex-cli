@@ -33,7 +33,7 @@
 param(
     [ValidateSet('Setup', 'Tick', 'Status', 'Remove')]
     [string]$Action = 'Tick',
-    [ValidatePattern('^[A-Za-z0-9._-]+$')]
+    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
     [string]$Id = 'goal',
     [string]$GoalFile = (Join-Path $PSScriptRoot 'goal.txt'),
     [string]$ProgressFile = (Join-Path (Get-Location).Path 'codex-progress.md'),
@@ -66,6 +66,12 @@ $taskName  = "CodexGoal-$Id"
 $codexJs   = $CodexJs
 $sessions  = Join-Path $HOME '.codex\sessions'
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+# Start-Process joins ArgumentList with spaces. Escape trailing backslashes before the closing quote.
+function Quote-ProcessPath([string]$Path) {
+    if ($Path.Contains('"')) { throw 'Invalid path' }
+    return '"' + ($Path -replace '(\\+)$', '$1$1') + '"'
+}
 
 function Write-Log([string]$msg) {
     $line = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
@@ -171,7 +177,7 @@ function Invoke-Probe {
     $out = Join-Path $stateDir 'probe.out'; $err = Join-Path $stateDir 'probe.err'
     $p = Start-Process -FilePath 'node' -WorkingDirectory $probeDir -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $out -RedirectStandardError $err `
-        -ArgumentList @($codexJs, 'exec', '--skip-git-repo-check', '-s', 'read-only', '-C', $probeDir, '"Reply with exactly: ok"')
+        -ArgumentList @((Quote-ProcessPath $codexJs), 'exec', '--skip-git-repo-check', '-s', 'read-only', '-C', (Quote-ProcessPath $probeDir), '"Reply with exactly: ok"')
     if (-not $p.WaitForExit(180000)) {
         & taskkill.exe /PID $p.Id /T /F | Out-Null
         Write-Log "확인 호출 3분 넘김 — 종료"
@@ -186,10 +192,10 @@ function Start-OurRun($s) {
     $goal = Get-Content -LiteralPath $GoalFile -Raw -Encoding utf8
     if ($s.SessionId) {
         $prompt = "한도가 풀려 재개기가 다시 불렀다. 아래 원래 목표를 이어 간다 — 진행 기록부터 읽고 멈춘 곳에서.`n`n" + $goal
-        $argList = @($codexJs, 'exec', 'resume', [string]$s.SessionId, '--json', '-c', 'sandbox_mode=workspace-write', '-')
+        $argList = @((Quote-ProcessPath $codexJs), 'exec', 'resume', [string]$s.SessionId, '--json', '-c', 'sandbox_mode=workspace-write', '-')
     } else {
         $prompt = $goal
-        $argList = @($codexJs, 'exec', '--json', '-s', 'workspace-write', '-C', $WorkDir, '-')
+        $argList = @((Quote-ProcessPath $codexJs), 'exec', '--json', '-s', 'workspace-write', '-C', (Quote-ProcessPath $WorkDir), '-')
     }
     $promptPath = Join-Path $stateDir "prompt-$n.txt"
     $outPath    = Join-Path $stateDir "run-$n.jsonl"
@@ -225,7 +231,8 @@ switch ($Action) {
 
 'Setup' {
     if (-not (Test-Path -LiteralPath $GoalFile)) { throw "목표 파일이 없다: $GoalFile" }
-    if (-not $codexJs -or -not (Test-Path $codexJs)) { throw "codex.js 가 없다 (-CodexJs 로 지정): $codexJs" }
+    if (-not $codexJs -or -not (Test-Path -LiteralPath $codexJs -PathType Leaf)) { throw "codex.js 가 없다 (-CodexJs 로 지정): $codexJs" }
+    $codexJs = (Resolve-Path -LiteralPath $codexJs).Path
     if (-not (Test-Path -LiteralPath $WorkDir)) { throw "작업 폴더가 없다: $WorkDir" }
     $WorkDir = (Resolve-Path -LiteralPath $WorkDir).Path
     $old = Get-State

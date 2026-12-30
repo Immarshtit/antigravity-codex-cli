@@ -90,7 +90,7 @@ public static class WlPath {
 # Generic deny list. Add your project's plain-text secret files with -ExtraDenyName / -ExtraDenyLike.
 $denyName = @('token.txt','.credentials.yaml','.credentials.json','credentials.json','.env','auth.json',
               'oauth_creds.json','google_accounts.json','.netrc','.npmrc','.pypirc','id_rsa','id_ed25519','id_ecdsa') + $ExtraDenyName
-$denyLike = @('*.pem','*.key','*.crt','*.pfx','*.p12','.env.*','*token*.txt','*credentials*','*\.omp\*','*\.codex\*','*\.ssh\*',
+$denyLike = @('*.pem','*.key','*.crt','*.pfx','*.p12','*token*.txt','*credentials*','*\.omp\*','*\.codex\*','*\.ssh\*',
               '*\.gnupg\*','*\.aws\*','*\.gemini\antigravity\*','*\.gemini\oauth_creds*','*\.gemini\google_accounts*','*\.claude\.credentials*') + $ExtraDenyLike
 $secretRx = @(
   @{ n = 'OpenAI·Anthropic 계열 키'; rx = 'sk-[A-Za-z0-9_\-]{20,}' },
@@ -128,6 +128,7 @@ function Assert-NoSecret([string]$text, [string]$where) {
 }
 function Test-DeniedPath([string]$p) {
   $name = Split-Path $p -Leaf
+  if ($name -match '(?i)^\.env(?!(?:\.(?:example|sample|template))$)') { return $true }
   if ($denyName -contains $name) { return $true }
   foreach ($pat in $denyLike) { if ($p -like $pat -or $name -like $pat) { return $true } }
   return $false
